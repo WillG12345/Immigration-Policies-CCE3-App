@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voices Without Borders — U.S. Immigration Pathways</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f14;
+    --surface: #16161f;
+    --card: #1c1c28;
+    --border: #2a2a3a;
+    --text: #e8e6f0;
+    --muted: #7a7a9a;
+    --family: #4ade80;
+    --family-bg: rgba(74,222,128,0.08);
+    --family-border: rgba(74,222,128,0.25);
+    --employment: #60a5fa;
+    --employment-bg: rgba(96,165,250,0.08);
+    --employment-border: rgba(96,165,250,0.25);
+    --student: #f59e0b;
+    --student-bg: rgba(245,158,11,0.08);
+    --student-border: rgba(245,158,11,0.25);
+    --humanitarian: #f87171;
+    --humanitarian-bg: rgba(248,113,113,0.08);
+    --humanitarian-border: rgba(248,113,113,0.25);
+    --trunk: #a78bfa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(167,139,250,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(96,165,250,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--trunk);
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #e8e6f0 40%, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.75rem;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 300;
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* SEARCH */
+  .search-bar {
+    max-width: 400px;
+    margin: 2rem auto 0;
+    position: relative;
+  }
+
+  .search-bar input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-bar input:focus { border-color: var(--trunk); }
+  .search-bar input::placeholder { color: var(--muted); }
+
+  .search-bar svg {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.4;
+  }
+
+  #search-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0; right: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    z-index: 100;
+    display: none;
+  }
+
+  #search-results.active { display: block; }
+
+  .search-result-item {
+    padding: 0.65rem 1rem;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .search-result-item:last-child { border-bottom: none; }
+  .search-result-item:hover { background: rgba(167,139,250,0.1); }
+
+  .result-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  /* PATH SELECTOR */
+  .path-selector {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 2.5rem 2rem 1rem;
+  }
+
+  .path-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1.4rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .path-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+  .path-btn.active-family { background: var(--family-bg); border-color: var(--family-border); color: var(--family); }
+  .path-btn.active-employment { background: var(--employment-bg); border-color: var(--employment-border); color: var(--employment); }
+  .path-btn.active-student { background: var(--student-bg); border-color: var(--student-border); color: var(--student); }
+  .path-btn.active-humanitarian { background: var(--humanitarian-bg); border-color: var(--humanitarian-border); color: var(--humanitarian); }
+
+  .path-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* MAIN TREE AREA */
+  .tree-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1rem 2rem 4rem;
+  }
+
+  /* TRUNK */
+  .trunk-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  .trunk-node {
+    background: linear-gradient(135deg, #2a2a3a, #1c1c28);
+    border: 2px solid var(--trunk);
+    border-radius: 16px;
+    padding: 1.2rem 2.5rem;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(167,139,250,0.15), 0 0 60px rgba(167,139,250,0.05);
+    position: relative;
+  }
+
+  .trunk-node .label {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--trunk);
+    margin-bottom: 0.25rem;
+  }
+
+  .trunk-node .sublabel {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .trunk-line {
+    width: 2px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--trunk), transparent);
+  }
+
+  /* BRANCHES GRID */
+  .branches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    position: relative;
+  }
+
+  /* Branch connector */
+  .branches-grid::before {
+    content: '';
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 240px);
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--border) 20%, var(--border) 80%, transparent);
+  }
+
+  /* BRANCH */
+  .branch {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.4s, transform 0.4s;
+    pointer-events: none;
+  }
+
+  .branch.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+  }
+
+  .branch.dimmed {
+    opacity: 0.25;
+    transform: scale(0.98);
+    pointer-events: none;
+  }
+
+  /* Delay stagger */
+  .branch:nth-child(1) { transition-delay: 0.05s; }
+  .branch:nth-child(2) { transition-delay: 0.12s; }
+  .branch:nth-child(3) { transition-delay: 0.19s; }
+  .branch:nth-child(4) { transition-delay: 0.26s; }
+
+  /* STEP CARD */
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    margin-bottom: 0;
+  }
+
+  .step-card:hover {
+    border-color: rgba(255,255,255,0.15);
+    transform: translateX(3px);
+  }
+
+  .step-card.expanded {
+    border-radius: 12px 12px 0 0;
+    border-bottom: none;
+  }
+
+  /* color accent per branch */
+  .branch-family .step-card:hover,
+  .branch-family .step-card.expanded { border-color: var(--family-border); box-shadow: 0 0 16px rgba(74,222,128,0.08); }
+  .branch-employment .step-card:hover,
+  .branch-employment .step-card.expanded { border-color: var(--employment-border); box-shadow: 0 0 16px rgba(96,165,250,0.08); }
+  .branch-student .step-card:hover,
+  .branch-student .step-card.expanded { border-color: var(--student-border); box-shadow: 0 0 16px rgba(245,158,11,0.08); }
+  .branch-humanitarian .step-card:hover,
+  .branch-humanitarian .step-card.expanded { border-color: var(--humanitarian-border); box-shadow: 0 0 16px rgba(248,113,113,0.08); }
+
+  .step-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .step-title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.35;
+    margin-bottom: 0.2rem;
+  }
+
+  .step-subtitle {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .step-chevron {
+    position: absolute;
+    right: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: transform 0.2s;
+    opacity: 0.4;
+  }
+
+  .step-card.expanded .step-chevron { transform: translateY(-50%) rotate(180deg); }
+
+  /* EXPAND PANEL */
+  .step-expand {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 0.85rem 1.1rem;
+    font-size: 0.8rem;
+    color: #b0aec8;
+    line-height: 1.65;
+    display: none;
+    margin-bottom: 0;
+  }
+
+  .step-expand.open { display: block; }
+
+  /* CONNECTOR LINE between cards */
+  .step-connector {
+    width: 2px;
+    height: 18px;
+    margin: 0 auto;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+
+  .branch-family .step-connector { background: rgba(74,222,128,0.2); }
+  .branch-employment .step-connector { background: rgba(96,165,250,0.2); }
+  .branch-student .step-connector { background: rgba(245,158,11,0.2); }
+  .branch-humanitarian .step-connector { background: rgba(248,113,113,0.2); }
+
+  /* BRANCH HEADER */
+  .branch-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: 12px 12px 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    margin-bottom: 0;
+    cursor: default;
+  }
+
+  .branch-family .branch-header { background: var(--family-bg); border-color: var(--family-border); }
+  .branch-employment .branch-header { background: var(--employment-bg); border-color: var(--employment-border); }
+  .branch-student .branch-header { background: var(--student-bg); border-color: var(--student-border); }
+  .branch-humanitarian .branch-header { background: var(--humanitarian-bg); border-color: var(--humanitarian-border); }
+
+  .branch-header-icon { font-size: 1.1rem; }
+
+  .branch-header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .branch-family .branch-header-title { color: var(--family); }
+  .branch-employment .branch-header-title { color: var(--employment); }
+  .branch-student .branch-header-title { color: var(--student); }
+  .branch-humanitarian .branch-header-title { color: var(--humanitarian); }
+
+  /* SHOW ALL button */
+  .show-all-wrap {
+    text-align: center;
+    padding: 0 0 2rem;
+  }
+
+  .show-all-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-family: 'DM Mono', monospace;
+    padding: 0.5rem 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .show-all-btn:hover { border-color: var(--trunk); color: var(--trunk); }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    padding: 1.5rem 2rem;
+    border-top: 1px solid var(--border);
+    margin-top: 1rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 600px) {
+    .branches-grid { grid-template-columns: 1fr; }
+    .branches-grid::before { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="eyebrow">Voices Without Borders · Migration Policy Institute</div>
+    <h1>U.S. Immigration Pathways</h1>
+    <p class="subtitle">An interactive guide to understanding how people enter and build lives in the United States — from first step to permanent residency.</p>
+    <div class="search-bar">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 6.5C10 8.433 8.433 10 6.5 10C4.567 10 3 8.433 3 6.5C3 4.567 4.567 3 6.5 3C8.433 3 10 4.567 10 6.5ZM9.32 10.027C8.48 10.637 7.43 11 6.5 11C4.015 11 2 8.985 2 6.5C2 4.015 4.015 2 6.5 2C8.985 2 11 4.015 11 6.5C11 7.43 10.637 8.48 10.027 9.32L13.354 12.646L12.646 13.354L9.32 10.027Z" fill="white"/>
+      </svg>
+      <input type="text" id="search-input" placeholder="Search visa types: H-1B, F-1, I-130…" autocomplete="off" />
+      <div id="search-results"></div>
+    </div>
+  </header>
+
+  <div style="text-align:center;padding:1rem 0 0;">
+    <div class="path-selector" id="path-selector">
+      <button class="path-btn" data-path="all" onclick="selectPath('all')">
+        <span class="path-dot" style="background:#a78bfa"></span> All Paths
+      </button>
+      <button class="path-btn" data-path="family" onclick="selectPath('family')">
+        <span class="path-dot" style="background:var(--family)"></span> Family
+      </button>
+      <button class="path-btn" data-path="employment" onclick="selectPath('employment')">
+        <span class="path-dot" style="background:var(--employment)"></span> Employment
+      </button>
+      <button class="path-btn" data-path="student" onclick="selectPath('student')">
+        <span class="path-dot" style="background:var(--student)"></span> Student
+      </button>
+      <button class="path-btn" data-path="humanitarian" onclick="selectPath('humanitarian')">
+        <span class="path-dot" style="background:var(--humanitarian)"></span> Humanitarian
+      </button>
+    </div>
+  </div>
+
+  <div class="tree-container">
+    <!-- TRUNK -->
+    <div class="trunk-section">
+      <div class="trunk-node">
+        <div class="label">🇺🇸 United States Border / Entry</div>
+        <div class="sublabel">Select a pathway below to explore your options</div>
+      </div>
+      <div class="trunk-line"></div>
+    </div>
+
+    <!-- BRANCHES -->
+    <div class="branches-grid" id="branches-grid">
+
+      <!-- STUDENT -->
+      <div class="branch branch-student" id="branch-student">
+        <div class="branch-header">
+          <span class="branch-header-icon">🎓</span>
+          <span class="branch-header-title">Student Path</span>
+        </div>
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 1 · Trigger</div>
+          <div class="step-title">I want to study in the U.S.</div>
+          <div class="step-subtitle">Starting your academic journey</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          This is the beginning of the student visa process. Anyone wishing to pursue a full-time academic program at an accredited U.S. institution must apply for the appropriate student visa.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 2 · Visa Type</div>
+          <div class="step-title">F-1 Student Visa</div>
+          <div class="step-subtitle">For full-time academic study</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          The F-1 visa is the most common student visa. You must be enrolled full-time at an accredited school — a college, university, seminary, conservatory, academic high school, or other institution. Part-time study generally does not qualify.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 3 · Requirement</div>
+          <div class="step-title">I-20 Form & SEVIS Fee</div>
+          <div class="step-subtitle">Your official status document</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          The I-20 is issued by your school and serves as the "ID card" for your student status. You must also pay the SEVIS (Student and Exchange Visitor Information System) fee — a federal database tracking international students — before your visa interview.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 4 · Constraint</div>
+          <div class="step-title">Work Restrictions</div>
+          <div class="step-subtitle">Limited to on-campus work year one</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          During your first year, you may generally only work on-campus, up to 20 hours per week during the semester. Off-campus work requires special authorization from USCIS and is typically limited to specific economic hardship or internship programs.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 5 · Future</div>
+          <div class="step-title">OPT — Optional Practical Training</div>
+          <div class="step-subtitle">Work in your field for 1–3 years</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          After graduating, you can apply for OPT — up to 12 months of work authorization in your field of study. STEM graduates may apply for a 24-month extension (STEM OPT), for a total of up to 36 months. This is often a bridge to an employer-sponsored work visa like H-1B.
+        </div>
+      </div>
+
+      <!-- FAMILY -->
+      <div class="branch branch-family" id="branch-family">
+        <div class="branch-header">
+          <span class="branch-header-icon">🌿</span>
+          <span class="branch-header-title">Family Path</span>
+        </div>
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 1 · Trigger</div>
+          <div class="step-title">I want to join my U.S. family</div>
+          <div class="step-subtitle">Reuniting with relatives already here</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          The U.S. family-based immigration system allows citizens and permanent residents to sponsor certain relatives for immigration. The process varies greatly depending on the relationship and whether the sponsoring relative is a citizen or a green card holder.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 2 · Category</div>
+          <div class="step-title">Immediate Relative vs. Family Preference</div>
+          <div class="step-subtitle">Wait times vary drastically by category</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          <strong style="color:#e8e6f0">Immediate Relatives</strong> of U.S. Citizens (spouses, unmarried children under 21, parents) face no visa caps — green cards are available immediately. <strong style="color:#e8e6f0">Family Preference</strong> categories (siblings, adult children, spouses of LPRs) face annual numerical limits and can wait years or even decades, especially for applicants from high-demand countries like Mexico, the Philippines, or India.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 3 · Requirement</div>
+          <div class="step-title">Form I-130 (Petition for Alien Relative)</div>
+          <div class="step-subtitle">Your U.S. relative must sponsor you</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          The I-130 is filed by your U.S. relative (the petitioner) to establish the qualifying family relationship. It must be accompanied by evidence of the relationship (birth/marriage certificates) and proof of the petitioner's U.S. citizenship or LPR status. The petitioner must also demonstrate financial ability to support the immigrant.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 4 · Constraint</div>
+          <div class="step-title">The "Public Charge" Rule</div>
+          <div class="step-subtitle">Proving financial self-sufficiency</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          Applicants must show they are unlikely to become primarily dependent on government assistance. The U.S. sponsor must file an Affidavit of Support (Form I-864), pledging to financially support the immigrant at 125% of the federal poverty guidelines. This obligation lasts until the immigrant becomes a citizen or works 40 qualifying quarters.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 5 · Future</div>
+          <div class="step-title">Lawful Permanent Residency → Citizenship</div>
+          <div class="step-subtitle">Green Card, then citizenship after 3–5 years</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          Once approved, you receive a Green Card granting you the right to live and work permanently in the U.S. After <strong style="color:#e8e6f0">3 years</strong> (if married to a U.S. citizen) or <strong style="color:#e8e6f0">5 years</strong> (all other green card holders), you may apply for naturalization and U.S. Citizenship through Form N-400.
+        </div>
+      </div>
+
+      <!-- EMPLOYMENT -->
+      <div class="branch branch-employment" id="branch-employment">
+        <div class="branch-header">
+          <span class="branch-header-icon">💼</span>
+          <span class="branch-header-title">Employment Path</span>
+        </div>
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 1 · Trigger</div>
+          <div class="step-title">I have a job offer or specialized skill</div>
+          <div class="step-subtitle">Professional or specialty occupation</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          The employment-based immigration system is designed for workers with specialized skills, advanced degrees, or extraordinary abilities. The most common path involves employer sponsorship, but some categories allow self-petition for those with exceptional talents.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 2 · Visa Type</div>
+          <div class="step-title">H-1B Visa (Specialty Occupation)</div>
+          <div class="step-subtitle">Requires a Bachelor's degree or higher</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          The H-1B is the primary work visa for specialty occupations — typically roles in technology, engineering, finance, medicine, and architecture. You must hold at least a bachelor's degree (or equivalent) in a field directly related to the position. Initial validity is 3 years, extendable to 6 years.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 3 · Requirement</div>
+          <div class="step-title">Employer Sponsorship & Labor Certification</div>
+          <div class="step-subtitle">Your employer must prove need</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          The employer must file a Labor Condition Application (LCA) with the Department of Labor, certifying that they will pay the prevailing wage and that hiring you won't adversely affect U.S. workers. For permanent green cards, a more rigorous PERM Labor Certification is required to prove no qualified U.S. worker was available.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 4 · Constraint</div>
+          <div class="step-title">The H-1B Lottery</div>
+          <div class="step-subtitle">85,000 annual cap — selected randomly</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          Congress caps H-1B visas at 65,000 per year (plus 20,000 for U.S. master's degree holders). Since applications typically far exceed this cap, USCIS conducts a random lottery. In recent years, the odds of selection have been below 35%, meaning many qualified applicants must wait multiple years or seek alternatives.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 5 · Future</div>
+          <div class="step-title">Dual Intent & Path to Green Card</div>
+          <div class="step-subtitle">Work temporarily while pursuing permanence</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          H-1B holders are uniquely allowed "dual intent" — you can simultaneously hold a temporary visa while your employer sponsors you for permanent residency. The employment-based green card process (EB-1 through EB-5) can take years or decades depending on your country of birth, due to per-country caps.
+        </div>
+      </div>
+
+      <!-- HUMANITARIAN -->
+      <div class="branch branch-humanitarian" id="branch-humanitarian">
+        <div class="branch-header">
+          <span class="branch-header-icon">🕊️</span>
+          <span class="branch-header-title">Humanitarian Path</span>
+        </div>
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 1 · Trigger</div>
+          <div class="step-title">I am fleeing violence or persecution</div>
+          <div class="step-subtitle">Seeking safety and protection</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          The U.S. offers protection to people who have fled — or fear — persecution in their home country. Two primary pathways exist: the Refugee Resettlement Program (for those still outside the U.S.) and the Asylum system (for those at or within U.S. borders).
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 2 · Status Type</div>
+          <div class="step-title">Refugee vs. Asylee</div>
+          <div class="step-subtitle">Where you apply makes the difference</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          <strong style="color:#e8e6f0">Refugees</strong> apply for protection from outside the U.S., often through the UNHCR or a U.S. embassy, and are admitted through the annual Presidential refugee admission ceiling. <strong style="color:#e8e6f0">Asylees</strong> apply after arriving at a U.S. port of entry or while already inside the country — either affirmatively through USCIS or defensively in immigration court.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 3 · Requirement</div>
+          <div class="step-title">Proof of "Well-Founded Fear"</div>
+          <div class="step-subtitle">Based on race, religion, nationality, or opinion</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          Under U.S. and international law, you must demonstrate a well-founded fear of persecution based on one of five protected grounds: race, religion, nationality, membership in a particular social group, or political opinion. General violence, poverty, or crime — while serious — typically do not qualify unless linked to one of these grounds.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 4 · Constraint</div>
+          <div class="step-title">The Asylum Backlog</div>
+          <div class="step-subtitle">Years-long waits for a court hearing</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          As of recent years, the U.S. immigration court backlog has exceeded 3 million pending cases. Many asylum seekers wait 5–10 years for a final hearing. During this time, individuals may be in legal limbo — with limited work authorization, unable to travel, and facing uncertainty about their future in the U.S.
+        </div>
+        <div class="step-connector"></div>
+
+        <div class="step-card" onclick="toggleStep(this)">
+          <div class="step-number">Level 5 · Future</div>
+          <div class="step-title">Work Authorization & Path to Residency</div>
+          <div class="step-subtitle">Green Card eligibility after 1 year</div>
+          <svg class="step-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="step-expand">
+          Once granted asylum, you can immediately apply for work authorization (Form I-765). After one year with asylum status, you may apply for a Green Card (Form I-485). After 5 years as a permanent resident, you may apply for U.S. citizenship — the full journey from asylum to citizenship typically takes 6+ years.
+        </div>
+      </div>
+
+    </div><!-- end branches-grid -->
+  </div><!-- end tree-container -->
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--student)"></div> Student (F-1, OPT)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--family)"></div> Family (I-130, Green Card)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--employment)"></div> Employment (H-1B, EB)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--humanitarian)"></div> Humanitarian (Asylum, Refugee)</div>
+  </div>
+
+  <footer>
+    Built by Voices Without Borders · Data sourced from Migration Policy Institute · For educational purposes only. Always consult an immigration attorney for legal advice.
+  </footer>
+
+</div>
+
+<script>
+  // === SEARCH INDEX ===
+  const searchIndex = [
+    { term: "F-1", label: "F-1 Student Visa", path: "student", level: 2 },
+    { term: "SEVIS", label: "SEVIS Fee & I-20 Form", path: "student", level: 3 },
+    { term: "I-20", label: "I-20 Form — Student Status Document", path: "student", level: 3 },
+    { term: "OPT", label: "Optional Practical Training", path: "student", level: 5 },
+    { term: "STEM OPT", label: "STEM OPT Extension (24 months)", path: "student", level: 5 },
+    { term: "I-130", label: "Form I-130 — Petition for Alien Relative", path: "family", level: 3 },
+    { term: "Green Card", label: "Lawful Permanent Residency (Green Card)", path: "family", level: 5 },
+    { term: "Public Charge", label: "Public Charge Rule", path: "family", level: 4 },
+    { term: "I-864", label: "I-864 Affidavit of Support", path: "family", level: 4 },
+    { term: "Immediate Relative", label: "Immediate Relative Category", path: "family", level: 2 },
+    { term: "H-1B", label: "H-1B Specialty Occupation Visa", path: "employment", level: 2 },
+    { term: "LCA", label: "Labor Condition Application (LCA)", path: "employment", level: 3 },
+    { term: "PERM", label: "PERM Labor Certification", path: "employment", level: 3 },
+    { term: "Lottery", label: "H-1B Annual Lottery", path: "employment", level: 4 },
+    { term: "Dual Intent", label: "Dual Intent Doctrine", path: "employment", level: 5 },
+    { term: "EB-1", label: "EB-1 Employment-Based Green Card", path: "employment", level: 5 },
+    { term: "Asylum", label: "Asylum Application Process", path: "humanitarian", level: 2 },
+    { term: "Refugee", label: "Refugee Resettlement Program", path: "humanitarian", level: 2 },
+    { term: "Well-Founded Fear", label: "Well-Founded Fear Standard", path: "humanitarian", level: 3 },
+    { term: "Backlog", label: "Immigration Court Backlog", path: "humanitarian", level: 4 },
+    { term: "I-765", label: "I-765 Work Authorization (EAD)", path: "humanitarian", level: 5 },
+  ];
+
+  const pathColors = {
+    student: { color: "#f59e0b", label: "Student" },
+    family: { color: "#4ade80", label: "Family" },
+    employment: { color: "#60a5fa", label: "Employment" },
+    humanitarian: { color: "#f87171", label: "Humanitarian" },
+  };
+
+  const searchInput = document.getElementById("search-input");
+  const searchResults = document.getElementById("search-results");
+
+  searchInput.addEventListener("input", function() {
+    const val = this.value.toLowerCase().trim();
+    if (!val) { searchResults.classList.remove("active"); return; }
+
+    const matches = searchIndex.filter(item =>
+      item.term.toLowerCase().includes(val) || item.label.toLowerCase().includes(val)
+    );
+
+    if (matches.length === 0) { searchResults.classList.remove("active"); return; }
+
+    searchResults.innerHTML = matches.slice(0, 6).map(m => {
+      const pc = pathColors[m.path];
+      return `<div class="search-result-item" onclick="jumpTo('${m.path}', ${m.level})">
+        <span class="result-tag" style="background:${pc.color}22;color:${pc.color}">${pc.label}</span>
+        <span>${m.label}</span>
+      </div>`;
+    }).join("");
+
+    searchResults.classList.add("active");
+  });
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest(".search-bar")) searchResults.classList.remove("active");
+  });
+
+  function jumpTo(path, level) {
+    searchResults.classList.remove("active");
+    searchInput.value = "";
+    selectPath(path);
+    setTimeout(() => {
+      const branch = document.getElementById("branch-" + path);
+      if (!branch) return;
+      branch.scrollIntoView({ behavior: "smooth", block: "start" });
+      const cards = branch.querySelectorAll(".step-card");
+      const card = cards[level - 1];
+      if (card && !card.classList.contains("expanded")) {
+        card.click();
+      }
+    }, 350);
+  }
+
+  // === PATH SELECTION ===
+  let currentPath = "all";
+
+  function selectPath(path) {
+    currentPath = path;
+    const branches = document.querySelectorAll(".branch");
+    const btns = document.querySelectorAll(".path-btn");
+
+    btns.forEach(b => {
+      b.className = "path-btn";
+      if (b.dataset.path === path) {
+        if (path !== "all") b.classList.add("active-" + path);
+      }
+    });
+
+    branches.forEach(branch => {
+      const id = branch.id.replace("branch-", "");
+      branch.classList.remove("visible", "dimmed");
+
+      if (path === "all") {
+        branch.classList.add("visible");
+      } else if (id === path) {
+        branch.classList.add("visible");
+      } else {
+        branch.classList.add("dimmed");
+      }
+    });
+  }
+
+  // === TOGGLE EXPAND ===
+  function toggleStep(card) {
+    const expand = card.nextElementSibling;
+    if (!expand || !expand.classList.contains("step-expand")) return;
+
+    const isOpen = expand.classList.contains("open");
+
+    // Close all in same branch
+    const branch = card.closest(".branch");
+    branch.querySelectorAll(".step-expand.open").forEach(e => {
+      e.classList.remove("open");
+      e.previousElementSibling.classList.remove("expanded");
+    });
+
+    if (!isOpen) {
+      expand.classList.add("open");
+      card.classList.add("expanded");
+    }
+  }
+
+  // === INIT ===
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => selectPath("all"), 100);
+  });
+</script>
+</body>
+</html>
